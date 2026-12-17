@@ -44,7 +44,14 @@ export function toRichMarkdown(text, { limit = 32000 } = {}) {
   t = String(t).replace(/\r\n?/g, '\n');
   t = t.replace(/\u2014/g, '-').replace(/\u2013/g, '-');
   const parts = t.split(/(```[\s\S]*?```)/g);
-  t = parts.map((p, i) => (i % 2 === 1 ? p : escapeStrayHtml(p))).join('');
+  t = parts.map((p, i) => {
+    if (i % 2 === 1) return p;
+    let s = escapeStrayHtml(p);
+    // give headings and dividers breathing room so rich messages render cleanly
+    s = s.replace(/([^\n])\n(#{1,6} )/g, '$1\n\n$2');
+    s = s.replace(/([^\n])\n(---{2,}[ \t]*)(?=\n)/g, '$1\n\n$2');
+    return s;
+  }).join('');
   t = t.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   t = balanceFences(t);
   if (t.length > limit) t = `${t.slice(0, limit - 20).trimEnd()}\n\n...`;

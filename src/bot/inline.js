@@ -24,9 +24,11 @@ export function registerInline(bot, svc) {
     const text = (q.query || '').trim();
     const userId = ctx.from?.id ?? 0;
     if (!text) {
+      const uname = ctx.me?.username || 'bot';
       return ctx.answerInlineQuery([{
-        type: 'article', id: 'hint', title: 'напиши вопрос после @', description: 'например: @bot почему небо синее',
-        input_message_content: { message_text: '...' },
+        type: 'article', id: 'hint', title: '✨ спроси меня',
+        description: `напиши вопрос после @${uname} — отвечу прямо в чате`,
+        input_message_content: { message_text: `✨ спроси меня: @${uname} <вопрос>` },
       }], { cache_time: 5, is_personal: true }).catch(() => {});
     }
     if (!allow(userId)) {
@@ -57,8 +59,8 @@ export function registerInline(bot, svc) {
       await ctx.answerInlineQuery([{
         type: 'article',
         id: String(Date.now()),
-        title: truncate(text, 60),
-        description: truncate(answer.replace(/\s+/g, ' '), 120),
+        title: `✨ ${truncate(text, 60)}`,
+        description: `💬 ${truncate(answer.replace(/\s+/g, ' '), 120)}`,
         input_message_content: { message_text: body },
       }], { cache_time: 0, is_personal: true });
       log.info(`inline answer for ${userId} (${answer.length} chars)`);

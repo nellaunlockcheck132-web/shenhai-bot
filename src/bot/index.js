@@ -45,7 +45,7 @@ export async function runPolling(bot, svc, signal) {
   const log = svc.logger;
   await bot.init();
   svc.repo.setKv('bot_username', bot.botInfo.username);
-  await bot.api.setMyCommands([{ command: 'start', description: 'привет / hi / 你好' }, { command: 'help', description: 'что я умею / what i can do' }, { command: 'settings', description: 'язык, память, реакции / language, memory, reactions' }, { command: 'memory', description: 'что я помню / what i remember' }, { command: 'web', description: 'поиск в интернете / web search' }, { command: 'music', description: 'трек в лучшем качестве / fetch a track' }, { command: 'clear', description: 'очистить контекст / clear context' }, { command: 'stats', description: 'статистика / stats' }, { command: 'about', description: 'кто я / who i am' }]).catch((e) => log.warn(`setMyCommands: ${e.message}`));
+  await bot.api.setMyCommands([{ command: 'start', description: '✨ привет / hi / 你好' }, { command: 'help', description: '📖 что я умею / what i can do' }, { command: 'settings', description: '⚙️ язык, память, реакции / settings' }, { command: 'memory', description: '🧠 что я помню / what i remember' }, { command: 'web', description: '🔎 поиск в интернете / web search' }, { command: 'music', description: '🎵 трек в лучшем качестве / fetch a track' }, { command: 'clear', description: '🧹 очистить контекст / clear context' }, { command: 'stats', description: '📊 статистика / stats' }, { command: 'about', description: '🌙 кто я / who i am' }]).catch((e) => log.warn(`setMyCommands: ${e.message}`));
   svc.repo.setKv('bot_id', bot.botInfo.id);
   log.info(`@${bot.botInfo.username} (id ${bot.botInfo.id}): long polling started`);
   let offset = Number(svc.repo.getKv('last_update_id') || 0) || 0;

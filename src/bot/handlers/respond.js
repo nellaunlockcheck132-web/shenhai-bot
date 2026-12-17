@@ -1,5 +1,5 @@
 import { Semaphore } from '../../utils/semaphore.js';
-import { cleanForTelegram, splitMessage, truncate, looksSecret } from '../../utils/text.js';
+import { cleanForTelegram, splitMessage, truncate, looksSecret, hostOf } from '../../utils/text.js';
 import { tr } from '../../utils/lang.js';
 import { parseSearchMarker } from '../../ai/engine/engine.js';
 import { trimHistory, toApiMessages } from '../../ai/context/builder.js';
@@ -213,7 +213,11 @@ export function createResponder(svc) {
 
       let final = cleanForTelegram(res.content) || tr(lang, 'errors.empty');
       if (st.results.length) {
-        final += `\n\n${tr(lang, 'sources')}:\n` + st.results.slice(0, 4).map((r, i) => `[${i + 1}] ${r.title ? truncate(r.title, 80) + ' - ' : ''}${r.url}`).join('\n');
+        const links = st.results.slice(0, 4).map((r, i) => {
+          const label = truncate(String(r.title || hostOf(r.url) || 'source').replace(/[[\]]/g, '').trim(), 80);
+          return `[${i + 1}] [${label}](${r.url})`;
+        }).join('\n');
+        final += `\n\n---\n**${tr(lang, 'sources')}**\n${links}`;
       }
       await sender.finish(final);
       memory.addMessage({ chatId, userId, role: 'assistant', content: final, meta: { model: res.model, usage: res.usage } });

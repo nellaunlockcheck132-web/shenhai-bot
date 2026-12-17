@@ -11,11 +11,12 @@ const TTL = 10 * 60 * 1000;
 const clean = (s) => String(s || '').replace(/[_*`[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 function line(c, i, lang) {
+  const badge = c.lossless ? '💎' : '🎧';
   const bits = [c.lossless ? (lang === 'ru' ? 'лосслесс' : 'lossless') : 'lossy', c.source];
   if (c.duration) bits.push(fmtDur(c.duration));
   if (c.qualityHint) bits.push(c.qualityHint);
   if (c.size) bits.push(`${Math.round(c.size / 1048576)} MB`);
-  return `${i + 1}. ${truncate(clean(c.title), 60)}\n${clean(c.artist) || '?'} · ${bits.join(' · ')}`;
+  return `${badge} ${i + 1}. ${truncate(clean(c.title), 60)}\n   ${clean(c.artist) || '?'} · ${bits.join(' · ')}`;
 }
 
 export async function sendTrack(svc, ctx, c) {
@@ -73,7 +74,7 @@ export function registerMusic(bot, svc) {
     const key = `${ctx.chat.id}:${ctx.from?.id}`;
     cache.set(key, { results, at: Date.now() });
     const kb = new InlineKeyboard();
-    results.forEach((c, i) => kb.text(`${i + 1} · ${truncate(clean(c.title), 25)}`, `mu:${i}`).row());
+    results.forEach((c, i) => kb.text(`${c.lossless ? '💎' : '🎧'} ${i + 1} · ${truncate(clean(c.title), 25)}`, `mu:${i}`).row());
     const text = `${tr(lang, 'music_results')}\n\n${results.map((c, i) => line(c, i, lang)).join('\n\n')}`;
     return ctx.api.editMessageText(ctx.chat.id, wait.message_id, truncate(text, 4000), { reply_markup: kb }).catch(() => replyPrivately(ctx, truncate(text, 4000), { reply_markup: kb }));
   });

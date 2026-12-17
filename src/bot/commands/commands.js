@@ -1,7 +1,7 @@
 import { InlineKeyboard } from 'grammy';
 import { tr } from '../../utils/lang.js';
 import { fmtUptime } from '../../utils/text.js';
-import { replyPrivately } from '../../utils/telegram.js';
+import { replyPrivately, escapeHtml } from '../../utils/telegram.js';
 import { registerMusic } from './music.js';
 
 const LANGS = ['auto', 'ru', 'en', 'zh'];
@@ -38,7 +38,7 @@ export function registerCommands(bot, svc) {
   bot.command('help', (ctx) => reply(ctx, 'help'));
   bot.command('about', (ctx) => replyPrivately(ctx, svc.personality.about(ctx.state.lang) + `\n\n${tr(ctx.state.lang, 'about')}`));
 
-  bot.command('settings', (ctx) => ctx.reply(tr(ctx.state.lang, 'settings.title'), { reply_markup: keyboard(ctx) }));
+  bot.command('settings', (ctx) => ctx.reply(tr(ctx.state.lang, 'settings.title'), { parse_mode: 'HTML', reply_markup: keyboard(ctx) }));
 
   bot.on('callback_query:data', async (ctx, next) => {
     const lang = ctx.state.lang || 'en';
@@ -81,8 +81,8 @@ export function registerCommands(bot, svc) {
     const userFacts = repo.listMemories(userId, { limit: 30 });
     const groupFacts = isGroup && ctx.state.isOwner ? repo.listMemories(null, { chatId: ctx.chat.id, limit: 10 }) : [];
     if (!userFacts.length && !groupFacts.length) return replyPrivately(ctx, `${tr(lang, 'memory.empty')}\n\n${tr(lang, 'memory.usage')}`);
-    const lines = [tr(lang, 'memory.header'), ...userFacts.map((m) => `#${m.id} ${m.content}`)];
-    if (groupFacts.length) lines.push('', 'group:', ...groupFacts.map((m) => `#${m.id} ${m.content}`));
+    const lines = [tr(lang, 'memory.header'), ...userFacts.map((m) => `• <b>#${m.id}</b> ${escapeHtml(m.content)}`)];
+    if (groupFacts.length) lines.push('', '🧩 <b>group:</b>', ...groupFacts.map((m) => `• <b>#${m.id}</b> ${escapeHtml(m.content)}`));
     lines.push('', tr(lang, 'memory.usage'));
     return replyPrivately(ctx, lines.join('\n'));
   });
@@ -145,12 +145,12 @@ export function registerCommands(bot, svc) {
     const m = ctx.myChatMember;
     if (m.chat.type === 'private') return;
     if (m.new_chat_member.status === 'member' || m.new_chat_member.status === 'administrator') {
-      await ctx.reply(tr('ru', 'group_greeting') + '\n' + tr('en', 'group_greeting') + '\n' + tr('zh', 'group_greeting')).catch(() => {});
+      await ctx.reply(tr('ru', 'group_greeting') + '\n' + tr('en', 'group_greeting') + '\n' + tr('zh', 'group_greeting'), { parse_mode: 'HTML' }).catch(() => {});
     }
   });
   bot.on('message:new_chat_members', async (ctx) => {
     if (ctx.message.new_chat_members.some((u) => u.id === ctx.me.id)) {
-      await ctx.reply(tr('ru', 'group_greeting') + '\n' + tr('en', 'group_greeting') + '\n' + tr('zh', 'group_greeting')).catch(() => {});
+      await ctx.reply(tr('ru', 'group_greeting') + '\n' + tr('en', 'group_greeting') + '\n' + tr('zh', 'group_greeting'), { parse_mode: 'HTML' }).catch(() => {});
     }
   });
 }
