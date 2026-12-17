@@ -1,0 +1,19 @@
+{
+  "name": "telegram-multimodal-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "最强深度求索 — multimodal Telegram AI companion (Linux ARM64 friendly)",
+  "main": "src/index.js",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "start": "node --max-old-space-size=384 src/index.js",
+    "check": "node src/index.js --check",
+    "test": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js"
+  },
+  "dependencies": {
+    "grammy": "^1.48.0",
+    "node-html-parser": "^9.0.17"
+  }
+}

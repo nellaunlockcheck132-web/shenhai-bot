@@ -1,0 +1,7 @@
+.env
+.env.*
+data/
+logs/
+temp/
+run/
+node_modules/

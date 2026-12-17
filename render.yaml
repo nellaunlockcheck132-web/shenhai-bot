@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: shenhai-bot
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: HF_DB_REPO
+        sync: false
